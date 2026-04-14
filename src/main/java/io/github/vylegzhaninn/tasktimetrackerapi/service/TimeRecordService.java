@@ -1,11 +1,14 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.TimeRecord;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTimeRecordRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TimeRecordMapper;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TimeRecordService {
@@ -16,12 +19,23 @@ public class TimeRecordService {
         this.timeRecordMapper = timeRecordMapper;
     }
 
-    public TimeRecord createTimeRecord(TimeRecord timeRecord) {
-        timeRecordMapper.insert(timeRecord);
-        return timeRecord;
+    public TimeRecord createTimeRecord(CreateTimeRecordRequestDto timeRecord) {
+        TimeRecord creteTimeRecord = TimeRecord.builder()
+            .endTime(timeRecord.endTime())
+            .startTime(timeRecord.startTime())
+            .id(timeRecord.taskId())
+            .employeeId(timeRecord.employeeId())
+            .workDescription(timeRecord.workDescription())
+            .build();
+        timeRecordMapper.insert(creteTimeRecord);
+        return creteTimeRecord;
     }
 
     public List<TimeRecord> getEmployeeTimeRecords(Long employeeId, LocalDateTime from, LocalDateTime to) {
+        if (to.isBefore(from)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter 'to' must be after 'from'");
+        }
+
         return timeRecordMapper.findByEmployeeAndPeriod(employeeId, from, to);
     }
 }

@@ -1,6 +1,6 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.repository;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.TimeRecord;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;

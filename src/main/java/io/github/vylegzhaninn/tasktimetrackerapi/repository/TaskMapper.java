@@ -1,7 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.repository;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
@@ -13,7 +13,6 @@ import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface TaskMapper {
-
     @Insert("""
             INSERT INTO tasks(title, description, state)
             VALUES(#{title}, #{description}, #{state})

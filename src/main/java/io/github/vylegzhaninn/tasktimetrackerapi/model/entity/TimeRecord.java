@@ -1,4 +1,4 @@
-package io.github.vylegzhaninn.tasktimetrackerapi.model;
+package io.github.vylegzhaninn.tasktimetrackerapi.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
