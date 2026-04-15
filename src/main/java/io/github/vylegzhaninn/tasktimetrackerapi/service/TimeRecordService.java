@@ -20,15 +20,16 @@ public class TimeRecordService {
     }
 
     public TimeRecord createTimeRecord(CreateTimeRecordRequestDto timeRecord) {
-        TimeRecord creteTimeRecord = TimeRecord.builder()
-            .endTime(timeRecord.endTime())
-            .startTime(timeRecord.startTime())
-            .id(timeRecord.taskId())
+        TimeRecord createdTimeRecord = TimeRecord.builder()
             .employeeId(timeRecord.employeeId())
+            .taskId(timeRecord.taskId())
+            .startTime(timeRecord.startTime())
+            .endTime(timeRecord.endTime())
             .workDescription(timeRecord.workDescription())
             .build();
-        timeRecordMapper.insert(creteTimeRecord);
-        return creteTimeRecord;
+
+        timeRecordMapper.insert(createdTimeRecord);
+        return createdTimeRecord;
     }
 
     public List<TimeRecord> getEmployeeTimeRecords(Long employeeId, LocalDateTime from, LocalDateTime to) {
@@ -39,4 +40,3 @@ public class TimeRecordService {
         return timeRecordMapper.findByEmployeeAndPeriod(employeeId, from, to);
     }
 }
-

@@ -1,0 +1,53 @@
+### Переменные окружения
+@baseUrl = http://localhost:8080
+@employeeId = 7
+
+### 1) Создание задачи
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Подготовить отчёт по спринту",
+  "description": "Собрать метрики и оформить итоговый отчёт",
+  "state": "NEW"
+}
+
+> {%
+    client.global.set("taskId", response.body.id);
+%}
+
+### 2) Получение информации о задаче по ID
+GET {{baseUrl}}/api/tasks/{{taskId}}
+Accept: application/json
+
+### 3) Изменение статуса задачи
+PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
+Content-Type: application/json
+
+{
+  "state": "IN_PROGRESS"
+}
+
+### 4) Создать запись о затраченном времени сотрудника на задачу
+POST {{baseUrl}}/api/time-records
+Content-Type: application/json
+
+{
+  "employeeId": {{employeeId}},
+  "taskId": {{taskId}},
+  "startTime": "2026-04-15T10:00:00",
+  "endTime": "2026-04-15T12:30:00",
+  "workDescription": "Реализация REST-методов и проверка через HTTP Client"
+}
+
+### 5) Получить затраченное время сотрудника за период
+GET {{baseUrl}}/api/employees/{{employeeId}}/time-records?from=2026-04-15T00:00:00&to=2026-04-16T00:00:00
+Accept: application/json
+
+### Перевести задачу в DONE
+PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
+Content-Type: application/json
+
+{
+  "state": "DONE"
+}
