@@ -1,3 +1,19 @@
 spring:
   application:
     name: task-time-tracker-api
+  datasource:
+    url: jdbc:postgresql://localhost:55432/taskdb
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: false
+
+logging:
+  level:
+    org.springframework.boot.sql.init: DEBUG
+    org.springframework.jdbc.datasource.init: DEBUG
+    org.mybatis: DEBUG
