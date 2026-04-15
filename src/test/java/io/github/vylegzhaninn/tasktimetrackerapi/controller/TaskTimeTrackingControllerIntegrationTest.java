@@ -2,6 +2,8 @@ package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.support.PostgresContainerTestBase;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -9,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,13 +23,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class TaskTimeTrackingControllerIntegrationTest {
+class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBase {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @BeforeEach
+    void cleanDatabase() {
+        jdbcTemplate.execute("TRUNCATE TABLE time_records RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute("TRUNCATE TABLE tasks RESTART IDENTITY CASCADE");
+    }
 
     @Test
     void shouldCreateGetAndUpdateTask() throws Exception {
@@ -67,7 +79,7 @@ class TaskTimeTrackingControllerIntegrationTest {
     void shouldCreateAndFetchTimeRecordsByPeriod() throws Exception {
         String createTaskResult = mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"Task for time tracking\",\"description\":\"desc\"}"))
+                        .content("{\"title\":\"Task for time tracking\",\"description\":\"desc\",\"state\":\"NEW\"}"))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -105,4 +117,3 @@ class TaskTimeTrackingControllerIntegrationTest {
         assertThat(records.get(0).get("taskId").asLong()).isEqualTo(taskId);
     }
 }
-
