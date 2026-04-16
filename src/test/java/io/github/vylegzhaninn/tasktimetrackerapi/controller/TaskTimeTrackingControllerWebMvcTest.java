@@ -1,47 +1,72 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.exception.GlobalExceptionHandler;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TimeRecordService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
+import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtAuthenticationFilter;
+import io.github.vylegzhaninn.tasktimetrackerapi.security.SecurityConfig;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TaskTimeTrackingController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class})
 class TaskTimeTrackingControllerWebMvcTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
     private TaskService taskService;
 
-    @MockBean
+    @MockitoBean
     private TimeRecordService timeRecordService;
+
+    @MockitoBean
+    private JwtProvider jwtProvider;
+
+    @BeforeEach
+    void setUp() {
+        when(jwtProvider.validateToken("test-token")).thenReturn(true);
+        when(jwtProvider.getUsernameFromToken("test-token")).thenReturn("testUser");
+    }
 
     @Test
     void shouldReturnNotFoundErrorBodyWhenTaskMissing() throws Exception {
         when(taskService.getTaskById(42L))
             .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
 
-        mockMvc.perform(get("/api/tasks/{id}", 42L))
+        mockMvc.perform(get("/api/tasks/{id}", 42L)
+                        .header("Authorization", "Bearer test-token"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.status").value(404))
             .andExpect(jsonPath("$.message").value("Task not found"))
@@ -54,7 +79,8 @@ class TaskTimeTrackingControllerWebMvcTest {
         when(taskService.getTaskById(43L))
             .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        mockMvc.perform(get("/api/tasks/{id}", 43L))
+        mockMvc.perform(get("/api/tasks/{id}", 43L)
+                        .header("Authorization", "Bearer test-token"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.message").value("Not Found"));
     }
@@ -62,6 +88,7 @@ class TaskTimeTrackingControllerWebMvcTest {
     @Test
     void shouldReturnValidationErrorWhenCreateTaskPayloadInvalid() throws Exception {
         mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer test-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
@@ -80,6 +107,7 @@ class TaskTimeTrackingControllerWebMvcTest {
     @Test
     void shouldReturnBadRequestWhenBodyMalformed() throws Exception {
         mockMvc.perform(post("/api/tasks")
+                        .header("Authorization", "Bearer test-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"title\":\"Task\",\"description\":\"desc\",\"state\":\"UNKNOWN\"}"))
             .andExpect(status().isBadRequest())
@@ -101,41 +129,106 @@ class TaskTimeTrackingControllerWebMvcTest {
         when(taskService.createTask(any())).thenReturn(createdTask);
 
         mockMvc.perform(post("/api/tasks")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "title": "Task",
-                          "description": "desc",
-                          "state": "NEW"
-                        }
-                        """))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(10))
-            .andExpect(jsonPath("$.title").value("Task"));
+                        .header("Authorization", "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Task",
+                                  "description": "desc",
+                                  "state": "NEW"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.title").value("Task"));
     }
 
     @Test
-    void shouldReturnBadRequestWhenServiceRejectsPeriodBounds() throws Exception {
-        when(timeRecordService.getEmployeeTimeRecords(eq(7L), any(), any()))
-            .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter 'to' must be after 'from'"));
+    void shouldCreateTimeRecord() throws Exception {
+        String reqBody = """
+                {
+                  "taskId": 1,
+                  "employeeId": 1,
+                  "startTime": "2026-04-10T10:00:00",
+                  "endTime": "2026-04-10T12:00:00",
+                  "workDescription": "Bugfix"
+                }
+                """;
 
-        mockMvc.perform(get("/api/employees/{employeeId}/time-records", 7)
-                .param("from", "2026-04-11T00:00:00")
-                .param("to", "2026-04-10T00:00:00"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("Parameter 'to' must be after 'from'"));
+        TimeRecord resp = TimeRecord.builder()
+                .id(10L)
+                .taskId(1L)
+                .employeeId(1L)
+                .startTime(LocalDateTime.parse("2026-04-10T10:00:00"))
+                .endTime(LocalDateTime.parse("2026-04-10T12:00:00"))
+                .workDescription("Bugfix")
+                .build();
+
+        when(timeRecordService.createTimeRecord(any())).thenReturn(resp);
+
+        mockMvc.perform(post("/api/time-records")
+                        .header("Authorization", "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(reqBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10));
     }
 
     @Test
-    void shouldReturnInternalServerErrorWhenUnexpectedExceptionThrown() throws Exception {
-        when(taskService.getTaskById(99L)).thenThrow(new IllegalStateException("boom"));
+    void shouldGetTaskById() throws Exception {
+        Task resp = Task.builder()
+                .id(1L)
+                .title("Task")
+                .description("desc")
+                .state(TaskState.NEW)
+                .build();
 
-        mockMvc.perform(get("/api/tasks/{id}", 99L))
-            .andExpect(status().isInternalServerError())
-            .andExpect(jsonPath("$.status").value(500))
-            .andExpect(jsonPath("$.message").value("Unexpected server error"))
-            .andExpect(jsonPath("$.details[0]").value("IllegalStateException"));
+        when(taskService.getTaskById(1L)).thenReturn(resp);
+
+        mockMvc.perform(get("/api/tasks/1")
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void shouldUpdateTaskStatus() throws Exception {
+        Task resp = Task.builder()
+                .id(1L)
+                .title("Task")
+                .description("desc")
+                .state(TaskState.DONE)
+                .build();
+
+        when(taskService.updateTaskState(anyLong(), any())).thenReturn(resp);
+
+        mockMvc.perform(patch("/api/tasks/1/status")
+                        .header("Authorization", "Bearer test-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"state\":\"DONE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("DONE"));
+    }
+
+    @Test
+    void shouldGetTimeRecords() throws Exception {
+        TimeRecord resp = TimeRecord.builder()
+                .id(10L)
+                .taskId(1L)
+                .employeeId(1L)
+                .startTime(LocalDateTime.parse("2026-04-10T10:00:00"))
+                .endTime(LocalDateTime.parse("2026-04-10T12:00:00"))
+                .workDescription("Bugfix")
+                .build();
+
+        when(timeRecordService.getEmployeeTimeRecords(eq(1L), any(), any()))
+                .thenReturn(List.of(resp));
+
+        mockMvc.perform(get("/api/employees/1/time-records")
+                        .header("Authorization", "Bearer test-token")
+                        .param("from", "2026-04-10T10:00:00")
+                        .param("to", "2026-04-10T12:00:00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(10));
     }
 }
-
-

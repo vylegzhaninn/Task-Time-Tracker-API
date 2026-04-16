@@ -2,9 +2,36 @@
 @baseUrl = http://localhost:8080
 @employeeId = 7
 
+### 0) Авторизация
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
+### 0.1) Регистрация пользователя
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "password"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+%}
+
 ### 1) Создание задачи
 POST {{baseUrl}}/api/tasks
 Content-Type: application/json
+Authorization: Bearer {{auth_token}}
 
 {
   "title": "Подготовить отчёт по спринту",
@@ -19,10 +46,12 @@ Content-Type: application/json
 ### 2) Получение информации о задаче по ID
 GET {{baseUrl}}/api/tasks/{{taskId}}
 Accept: application/json
+Authorization: Bearer {{auth_token}}
 
 ### 3) Изменение статуса задачи
 PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
 Content-Type: application/json
+Authorization: Bearer {{auth_token}}
 
 {
   "state": "IN_PROGRESS"
@@ -31,6 +60,7 @@ Content-Type: application/json
 ### 4) Создать запись о затраченном времени сотрудника на задачу
 POST {{baseUrl}}/api/time-records
 Content-Type: application/json
+Authorization: Bearer {{auth_token}}
 
 {
   "employeeId": {{employeeId}},
@@ -43,10 +73,12 @@ Content-Type: application/json
 ### 5) Получить затраченное время сотрудника за период
 GET {{baseUrl}}/api/employees/{{employeeId}}/time-records?from=2026-04-15T00:00:00&to=2026-04-16T00:00:00
 Accept: application/json
+Authorization: Bearer {{auth_token}}
 
-### Перевести задачу в DONE
+### 6) Перевести задачу в DONE
 PATCH {{baseUrl}}/api/tasks/{{taskId}}/status
 Content-Type: application/json
+Authorization: Bearer {{auth_token}}
 
 {
   "state": "DONE"

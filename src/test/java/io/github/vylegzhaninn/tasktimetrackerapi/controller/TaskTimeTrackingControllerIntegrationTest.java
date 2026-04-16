@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
+import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -38,10 +39,17 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private JwtProvider jwtProvider;
+
+    private String validToken;
+
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.execute("TRUNCATE TABLE time_records RESTART IDENTITY CASCADE");
         jdbcTemplate.execute("TRUNCATE TABLE tasks RESTART IDENTITY CASCADE");
+
+        validToken = "Bearer " + jwtProvider.generateToken("testUser");
     }
 
     @Test
@@ -56,12 +64,14 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
 
         long taskId = createTaskAndReturnId(taskBody);
 
-        mockMvc.perform(get("/api/tasks/{id}", taskId))
+        mockMvc.perform(get("/api/tasks/{id}", taskId)
+                        .header("Authorization", validToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(taskId))
                 .andExpect(jsonPath("$.state").value("NEW"));
 
         mockMvc.perform(patch("/api/tasks/{id}/status", taskId)
+                        .header("Authorization", validToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"state\":\"DONE\"}"))
                 .andExpect(status().isOk())
@@ -89,12 +99,14 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
                 """.formatted(taskId);
 
         mockMvc.perform(post(TIME_RECORDS_URL)
+                        .header("Authorization", validToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(recordBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.employeeId").value(7));
 
         String response = mockMvc.perform(get("/api/employees/{employeeId}/time-records", 7)
+                        .header("Authorization", validToken)
                         .param("from", "2026-04-10T00:00:00")
                         .param("to", "2026-04-11T00:00:00"))
                 .andExpect(status().isOk())
@@ -110,7 +122,8 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
 
     @Test
     void shouldReturnNotFoundWhenTaskDoesNotExist() throws Exception {
-        mockMvc.perform(get("/api/tasks/{id}", 99999L))
+        mockMvc.perform(get("/api/tasks/{id}", 99999L)
+                        .header("Authorization", validToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Task not found"));
     }
@@ -118,6 +131,7 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
     @Test
     void shouldReturnBadRequestWhenPeriodIsInvalid() throws Exception {
         mockMvc.perform(get("/api/employees/{employeeId}/time-records", 7)
+                        .header("Authorization", validToken)
                         .param("from", "2026-04-11T00:00:00")
                         .param("to", "2026-04-10T00:00:00"))
                 .andExpect(status().isBadRequest())
@@ -137,6 +151,7 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
                 """;
 
         mockMvc.perform(post(TIME_RECORDS_URL)
+                        .header("Authorization", validToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(recordBody))
                 .andExpect(status().isConflict())
@@ -145,6 +160,7 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
 
     private long createTaskAndReturnId(String taskBody) throws Exception {
         MvcResult createResult = mockMvc.perform(post(TASKS_URL)
+                        .header("Authorization", validToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(taskBody))
                 .andExpect(status().isCreated())
