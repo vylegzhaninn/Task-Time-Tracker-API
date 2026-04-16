@@ -41,7 +41,9 @@ public class TaskTimeTrackingController {
     public TaskResponseDto createTask(
         @Valid @RequestBody CreateTaskRequestDto request
     ) {
-        return taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.createTask(request));
+        return taskTimeTrackingDtoMapper.toTaskResponseDto(
+            taskService.createTask(request)
+        );
     }
 
     @GetMapping("/tasks/{id}")
@@ -49,7 +51,9 @@ public class TaskTimeTrackingController {
     public TaskResponseDto getTaskById(
         @PathVariable("id") Long taskId
     ) {
-        return taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.getTaskById(taskId));
+        return taskTimeTrackingDtoMapper.toTaskResponseDto(
+            taskService.getTaskById(taskId)
+        );
     }
 
     @PatchMapping("/tasks/{id}/status")
@@ -58,7 +62,9 @@ public class TaskTimeTrackingController {
         @PathVariable("id") Long taskId,
         @Valid @RequestBody UpdateTaskStatusRequestDto request
     ) {
-        return taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.updateTaskState(taskId, request.state()));
+        return taskTimeTrackingDtoMapper.toTaskResponseDto(
+            taskService.updateTaskState(taskId, request.state())
+        );
     }
 
     @PostMapping("/time-records")
@@ -66,7 +72,9 @@ public class TaskTimeTrackingController {
     public TimeRecordResponseDto createTimeRecord(
         @Valid @RequestBody CreateTimeRecordRequestDto request
     ) {
-        return taskTimeTrackingDtoMapper.toTimeRecordResponseDto(timeRecordService.createTimeRecord(request));
+        return taskTimeTrackingDtoMapper.toTimeRecordResponseDto(
+            timeRecordService.createTimeRecord(request)
+        );
     }
 
     @GetMapping("/employees/{employeeId}/time-records")
