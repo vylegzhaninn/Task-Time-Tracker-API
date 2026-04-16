@@ -70,7 +70,6 @@ class TimeRecordMapperIntegrationTest extends PostgresContainerTestBase {
             .workDescription("First")
             .build());
 
-        // Другой сотрудник должен быть исключен фильтром employee_id.
         timeRecordMapper.insert(TimeRecord.builder()
             .employeeId(8L)
             .taskId(task3)
@@ -79,7 +78,6 @@ class TimeRecordMapperIntegrationTest extends PostgresContainerTestBase {
             .workDescription("Other employee")
             .build());
 
-        // Вне периода (end_time > to) должен быть исключен фильтром end_time <= to.
         timeRecordMapper.insert(TimeRecord.builder()
             .employeeId(7L)
             .taskId(task3)
