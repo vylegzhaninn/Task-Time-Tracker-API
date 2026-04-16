@@ -36,7 +36,7 @@ Authorization: Bearer {{auth_token}}
 {
   "title": "Подготовить отчёт по спринту",
   "description": "Собрать метрики и оформить итоговый отчёт",
-  "state": "NEW"
+  "status": "NEW"
 }
 
 > {%
@@ -54,7 +54,7 @@ Content-Type: application/json
 Authorization: Bearer {{auth_token}}
 
 {
-  "state": "IN_PROGRESS"
+  "status": "IN_PROGRESS"
 }
 
 ### 4) Создать запись о затраченном времени сотрудника на задачу
@@ -81,5 +81,5 @@ Content-Type: application/json
 Authorization: Bearer {{auth_token}}
 
 {
-  "state": "DONE"
+  "status": "DONE"
 }

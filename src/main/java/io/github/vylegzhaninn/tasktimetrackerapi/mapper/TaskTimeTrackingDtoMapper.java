@@ -15,7 +15,7 @@ import java.util.List;
 public interface TaskTimeTrackingDtoMapper {
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "state", expression = "java(request.state() == null ? io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState.NEW : request.state())")
+    @Mapping(target = "status", expression = "java(request.status() == null ? io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus.NEW : request.status())")
     Task toTask(CreateTaskRequestDto request);
 
     @Mapping(target = "id", ignore = true)

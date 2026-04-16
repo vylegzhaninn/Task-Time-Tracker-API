@@ -99,7 +99,7 @@ class TimeRecordMapperIntegrationTest extends PostgresContainerTestBase {
 
     private Long createTask(String title) {
         return jdbcTemplate.queryForObject(
-            "INSERT INTO tasks(title, description, state) VALUES (?, ?, ?) RETURNING id",
+            "INSERT INTO tasks(title, description, status) VALUES (?, ?, ?) RETURNING id",
             Long.class,
             title,
             "desc",

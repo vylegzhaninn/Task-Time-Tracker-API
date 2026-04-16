@@ -1,7 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.repository;
 
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
@@ -14,14 +14,14 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface TaskMapper {
     @Insert("""
-            INSERT INTO tasks(title, description, state)
-            VALUES(#{title}, #{description}, #{state})
+            INSERT INTO tasks(title, description, status)
+            VALUES(#{title}, #{description}, #{status})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Task task);
 
     @Select("""
-            SELECT id, title, description, state
+            SELECT id, title, description, status
             FROM tasks
             WHERE id = #{id}
             """)
@@ -29,15 +29,15 @@ public interface TaskMapper {
             @Result(property = "id", column = "id"),
             @Result(property = "title", column = "title"),
             @Result(property = "description", column = "description"),
-            @Result(property = "state", column = "state")
+            @Result(property = "status", column = "status")
     })
     Task findById(@Param("id") Long id);
 
     @Update("""
             UPDATE tasks
-            SET state = #{state}
+            SET status = #{status}
             WHERE id = #{taskId}
             """)
-    int updateState(@Param("taskId") Long taskId, @Param("state") TaskState state);
+    int updateStatus(@Param("taskId") Long taskId, @Param("status") TaskStatus status);
 }
 

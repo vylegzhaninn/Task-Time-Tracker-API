@@ -3,7 +3,7 @@ package io.github.vylegzhaninn.tasktimetrackerapi.service;
 import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import lombok.RequiredArgsConstructor;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TaskMapper;
 import org.springframework.http.HttpStatus;
@@ -32,8 +32,8 @@ public class TaskService {
         return task;
     }
 
-    public Task updateTaskState(Long taskId, TaskState state) {
-        boolean updated = taskMapper.updateState(taskId, state) > 0;
+    public Task updateTaskStatus(Long taskId, TaskStatus status) {
+        boolean updated = taskMapper.updateStatus(taskId, status) > 0;
         if (!updated) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found");
         }

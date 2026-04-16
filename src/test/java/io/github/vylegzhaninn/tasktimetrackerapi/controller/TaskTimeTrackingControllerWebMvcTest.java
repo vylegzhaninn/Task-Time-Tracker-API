@@ -4,7 +4,7 @@ import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMappe
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TaskResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TimeRecordResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TimeRecordService;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,7 +95,7 @@ class TaskTimeTrackingControllerWebMvcTest {
                         {
                           "title": " ",
                           "description": "desc",
-                          "state": "NEW"
+                          "status": "NEW"
                         }
                         """))
             .andExpect(status().isBadRequest())
@@ -110,7 +110,7 @@ class TaskTimeTrackingControllerWebMvcTest {
         mockMvc.perform(post("/api/tasks")
                         .header("Authorization", "Bearer test-token")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"title\":\"Task\",\"description\":\"desc\",\"state\":\"UNKNOWN\"}"))
+                .content("{\"title\":\"Task\",\"description\":\"desc\",\"status\":\"UNKNOWN\"}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.status").value(400))
             .andExpect(jsonPath("$.message").value("Malformed request body"))
@@ -124,12 +124,12 @@ class TaskTimeTrackingControllerWebMvcTest {
             .id(10L)
             .title("Task")
             .description("desc")
-            .state(TaskState.NEW)
+            .status(TaskStatus.NEW)
             .build();
 
         when(taskService.createTask(any())).thenReturn(createdTask);
         when(taskTimeTrackingDtoMapper.toTaskResponseDto(createdTask))
-            .thenReturn(new TaskResponseDto(10L, "Task", "desc", TaskState.NEW));
+            .thenReturn(new TaskResponseDto(10L, "Task", "desc", TaskStatus.NEW));
 
         mockMvc.perform(post("/api/tasks")
                         .header("Authorization", "Bearer test-token")
@@ -138,7 +138,7 @@ class TaskTimeTrackingControllerWebMvcTest {
                                 {
                                   "title": "Task",
                                   "description": "desc",
-                                  "state": "NEW"
+                                  "status": "NEW"
                                 }
                                 """))
                 .andExpect(status().isCreated())
@@ -192,12 +192,12 @@ class TaskTimeTrackingControllerWebMvcTest {
                 .id(1L)
                 .title("Task")
                 .description("desc")
-                .state(TaskState.NEW)
+                .status(TaskStatus.NEW)
                 .build();
 
         when(taskService.getTaskById(1L)).thenReturn(resp);
         when(taskTimeTrackingDtoMapper.toTaskResponseDto(resp))
-            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskState.NEW));
+            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskStatus.NEW));
 
         mockMvc.perform(get("/api/tasks/1")
                         .header("Authorization", "Bearer test-token"))
@@ -211,19 +211,19 @@ class TaskTimeTrackingControllerWebMvcTest {
                 .id(1L)
                 .title("Task")
                 .description("desc")
-                .state(TaskState.DONE)
+                .status(TaskStatus.DONE)
                 .build();
 
-        when(taskService.updateTaskState(anyLong(), any())).thenReturn(resp);
+        when(taskService.updateTaskStatus(anyLong(), any())).thenReturn(resp);
         when(taskTimeTrackingDtoMapper.toTaskResponseDto(resp))
-            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskState.DONE));
+            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskStatus.DONE));
 
         mockMvc.perform(patch("/api/tasks/1/status")
                         .header("Authorization", "Bearer test-token")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"state\":\"DONE\"}"))
+                        .content("{\"status\":\"DONE\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.state").value("DONE"));
+                .andExpect(jsonPath("$.status").value("DONE"));
     }
 
     @Test

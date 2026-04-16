@@ -3,7 +3,7 @@ package io.github.vylegzhaninn.tasktimetrackerapi.service;
 import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TaskMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,11 +34,11 @@ class TaskServiceTest {
 
     @Test
     void shouldCreateTaskAndSetGeneratedId() {
-        CreateTaskRequestDto request = new CreateTaskRequestDto("New API", "Implement endpoint", TaskState.NEW);
+        CreateTaskRequestDto request = new CreateTaskRequestDto("New API", "Implement endpoint", TaskStatus.NEW);
         Task mappedTask = Task.builder()
             .title("New API")
             .description("Implement endpoint")
-            .state(TaskState.NEW)
+            .status(TaskStatus.NEW)
             .build();
 
         when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
@@ -54,24 +54,24 @@ class TaskServiceTest {
         assertThat(created.getId()).isEqualTo(42L);
         assertThat(created.getTitle()).isEqualTo("New API");
         assertThat(created.getDescription()).isEqualTo("Implement endpoint");
-        assertThat(created.getState()).isEqualTo(TaskState.NEW);
+        assertThat(created.getStatus()).isEqualTo(TaskStatus.NEW);
         verify(taskMapper).insert(any(Task.class));
     }
 
     @Test
-    void shouldUseNewStateWhenRequestStateIsNull() {
+    void shouldUseNewStatusWhenRequestStatusIsNull() {
         CreateTaskRequestDto request = new CreateTaskRequestDto("Task", "desc", null);
         Task mappedTask = Task.builder()
             .title("Task")
             .description("desc")
-            .state(TaskState.NEW)
+            .status(TaskStatus.NEW)
             .build();
 
         when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
 
         Task created = taskService.createTask(request);
 
-        assertThat(created.getState()).isEqualTo(TaskState.NEW);
+        assertThat(created.getStatus()).isEqualTo(TaskStatus.NEW);
         verify(taskMapper).insert(any(Task.class));
     }
 
@@ -94,41 +94,41 @@ class TaskServiceTest {
             .id(77L)
             .title("Existing")
             .description("desc")
-            .state(TaskState.IN_PROGRESS)
+            .status(TaskStatus.IN_PROGRESS)
             .build();
         when(taskMapper.findById(77L)).thenReturn(existing);
 
         Task found = taskService.getTaskById(77L);
 
         assertThat(found.getId()).isEqualTo(77L);
-        assertThat(found.getState()).isEqualTo(TaskState.IN_PROGRESS);
+        assertThat(found.getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
         verify(taskMapper).findById(77L);
     }
 
     @Test
-    void shouldUpdateTaskState() {
+    void shouldUpdateTaskStatus() {
         Task updated = Task.builder()
             .id(5L)
             .title("Task")
             .description("desc")
-            .state(TaskState.DONE)
+            .status(TaskStatus.DONE)
             .build();
 
-        when(taskMapper.updateState(5L, TaskState.DONE)).thenReturn(1);
+        when(taskMapper.updateStatus(5L, TaskStatus.DONE)).thenReturn(1);
         when(taskMapper.findById(5L)).thenReturn(updated);
 
-        Task result = taskService.updateTaskState(5L, TaskState.DONE);
+        Task result = taskService.updateTaskStatus(5L, TaskStatus.DONE);
 
-        assertThat(result.getState()).isEqualTo(TaskState.DONE);
-        verify(taskMapper).updateState(5L, TaskState.DONE);
+        assertThat(result.getStatus()).isEqualTo(TaskStatus.DONE);
+        verify(taskMapper).updateStatus(5L, TaskStatus.DONE);
         verify(taskMapper).findById(5L);
     }
 
     @Test
     void shouldThrow404WhenUpdateAffectsNoRows() {
-        when(taskMapper.updateState(123L, TaskState.DONE)).thenReturn(0);
+        when(taskMapper.updateStatus(123L, TaskStatus.DONE)).thenReturn(0);
 
-        assertThatThrownBy(() -> taskService.updateTaskState(123L, TaskState.DONE))
+        assertThatThrownBy(() -> taskService.updateTaskStatus(123L, TaskStatus.DONE))
             .isInstanceOf(ResponseStatusException.class)
             .satisfies(ex -> {
                 ResponseStatusException rse = (ResponseStatusException) ex;

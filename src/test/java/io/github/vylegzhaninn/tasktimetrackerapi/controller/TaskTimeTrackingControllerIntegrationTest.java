@@ -58,7 +58,7 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
                 {
                   "title": "Implement endpoint",
                   "description": "Create task controller",
-                  "state": "NEW"
+                  "status": "NEW"
                 }
                 """;
 
@@ -68,14 +68,14 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
                         .header("Authorization", validToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(taskId))
-                .andExpect(jsonPath("$.state").value("NEW"));
+                .andExpect(jsonPath("$.status").value("NEW"));
 
         mockMvc.perform(patch("/api/tasks/{id}/status", taskId)
                         .header("Authorization", validToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"state\":\"DONE\"}"))
+                        .content("{\"status\":\"DONE\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.state").value("DONE"));
+                .andExpect(jsonPath("$.status").value("DONE"));
     }
 
     @Test
@@ -84,7 +84,7 @@ class TaskTimeTrackingControllerIntegrationTest extends PostgresContainerTestBas
                 {
                   "title": "Task for time tracking",
                   "description": "desc",
-                  "state": "NEW"
+                  "status": "NEW"
                 }
                 """);
 

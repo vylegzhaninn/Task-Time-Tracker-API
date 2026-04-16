@@ -1,7 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.repository;
 
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import io.github.vylegzhaninn.tasktimetrackerapi.support.PostgresContainerTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class TaskMapperIntegrationTest extends PostgresContainerTestBase {
         Task task = Task.builder()
             .title("Write tests")
             .description("DAO integration")
-            .state(TaskState.NEW)
+            .status(TaskStatus.NEW)
             .build();
 
         int insertedRows = taskMapper.insert(task);
@@ -44,23 +44,23 @@ class TaskMapperIntegrationTest extends PostgresContainerTestBase {
         Task found = taskMapper.findById(task.getId());
         assertThat(found).isNotNull();
         assertThat(found.getTitle()).isEqualTo("Write tests");
-        assertThat(found.getState()).isEqualTo(TaskState.NEW);
+        assertThat(found.getStatus()).isEqualTo(TaskStatus.NEW);
     }
 
     @Test
-    void shouldUpdateTaskState() {
+    void shouldUpdateTaskStatus() {
         Task task = Task.builder()
             .title("Finish feature")
-            .description("Change state")
-            .state(TaskState.NEW)
+            .description("Change status")
+            .status(TaskStatus.NEW)
             .build();
         taskMapper.insert(task);
 
-        int updatedRows = taskMapper.updateState(task.getId(), TaskState.DONE);
+        int updatedRows = taskMapper.updateStatus(task.getId(), TaskStatus.DONE);
 
         assertThat(updatedRows).isEqualTo(1);
         Task found = taskMapper.findById(task.getId());
-        assertThat(found.getState()).isEqualTo(TaskState.DONE);
+        assertThat(found.getStatus()).isEqualTo(TaskStatus.DONE);
     }
 
     @Test
@@ -72,7 +72,7 @@ class TaskMapperIntegrationTest extends PostgresContainerTestBase {
 
     @Test
     void shouldReturnZeroWhenUpdateMissingTask() {
-        int updatedRows = taskMapper.updateState(9999L, TaskState.DONE);
+        int updatedRows = taskMapper.updateStatus(9999L, TaskStatus.DONE);
 
         assertThat(updatedRows).isZero();
     }

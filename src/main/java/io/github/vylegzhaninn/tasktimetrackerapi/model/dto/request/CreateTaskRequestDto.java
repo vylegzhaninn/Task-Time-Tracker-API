@@ -1,6 +1,6 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -14,5 +14,5 @@ public record CreateTaskRequestDto (
     String description,
 
     @NotNull(message = "Статус задачи обязателен")
-    TaskState state
+    TaskStatus status
 ) {}

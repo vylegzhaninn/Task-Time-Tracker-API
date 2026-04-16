@@ -15,6 +15,6 @@ public class Task {
     private Long id;
     private String title;
     private String description;
-    private TaskState state;
+    private TaskStatus status;
 }
 

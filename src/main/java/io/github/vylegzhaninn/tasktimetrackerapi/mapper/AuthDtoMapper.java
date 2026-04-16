@@ -7,8 +7,6 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface AuthDtoMapper {
-
-    @Mapping(target = "token", source = "token")
     RegisterResponseDto toRegisterResponseDto(User user, String token);
 }
 
