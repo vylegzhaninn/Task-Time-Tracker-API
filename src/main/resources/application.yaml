@@ -1,19 +1,23 @@
 spring:
   application:
-    name: task-time-tracker-api
+    name: ${SPRING_APPLICATION_NAME:task-time-tracker-api}
   datasource:
-    url: jdbc:postgresql://localhost:55432/taskdb
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:55432/taskdb}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
   sql:
     init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      continue-on-error: false
+      mode: ${SPRING_SQL_INIT_MODE:always}
+      schema-locations: ${SPRING_SQL_INIT_SCHEMA_LOCATIONS:classpath:schema.sql}
+      continue-on-error: ${SPRING_SQL_INIT_CONTINUE_ON_ERROR:false}
+
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyThatNeedsToBeLongEnoughForHS256ToWork!!!}
+  expiration: ${JWT_EXPIRATION:86400000}
 
 logging:
   level:
-    org.springframework.boot.sql.init: DEBUG
-    org.springframework.jdbc.datasource.init: DEBUG
-    org.mybatis: DEBUG
+    org.springframework.boot.sql.init: ${LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_BOOT_SQL_INIT:DEBUG}
+    org.springframework.jdbc.datasource.init: ${LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_JDBC_DATASOURCE_INIT:DEBUG}
+    org.mybatis: ${LOGGING_LEVEL_ORG_MYBATIS:DEBUG}

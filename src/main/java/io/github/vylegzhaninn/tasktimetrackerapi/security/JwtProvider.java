@@ -18,8 +18,8 @@ public class JwtProvider {
     private final long expiration;
 
     public JwtProvider(
-            @Value("${jwt.secret:defaultSecretKeyThatNeedsToBeLongEnoughForHS256ToWork!!!}") String secret,
-            @Value("${jwt.expiration:86400000}") long expiration) {
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") long expiration) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expiration = expiration;
     }
