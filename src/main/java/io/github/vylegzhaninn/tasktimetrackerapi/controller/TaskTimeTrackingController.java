@@ -1,10 +1,11 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTaskRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTimeRecordRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.UpdateTaskStatusRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTimeRecordRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TaskResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TimeRecordResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.UpdateTaskStatusRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TimeRecordService;
 import jakarta.validation.Valid;
@@ -21,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,36 +33,38 @@ import java.util.List;
 public class TaskTimeTrackingController {
     private final TaskService taskService;
     private final TimeRecordService timeRecordService;
+    private final TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> createTask(@Valid @RequestBody CreateTaskRequestDto request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request));
+    public ResponseEntity<TaskResponseDto> createTask(@Valid @RequestBody CreateTaskRequestDto request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.createTask(request)));
     }
 
     @GetMapping("/tasks/{id}")
-    public Task getTaskById(@PathVariable("id") Long taskId) {
-        return taskService.getTaskById(taskId);
+    public TaskResponseDto getTaskById(@PathVariable("id") Long taskId) {
+        return taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.getTaskById(taskId));
     }
 
     @PatchMapping("/tasks/{id}/status")
-    public Task updateTaskStatus(
+    public TaskResponseDto updateTaskStatus(
         @PathVariable("id") Long taskId,
         @Valid @RequestBody UpdateTaskStatusRequestDto request
     ) {
-        return taskService.updateTaskState(taskId, request.state());
+        return taskTimeTrackingDtoMapper.toTaskResponseDto(taskService.updateTaskState(taskId, request.state()));
     }
 
     @PostMapping("/time-records")
-    public ResponseEntity<TimeRecord> createTimeRecord(
+    public ResponseEntity<TimeRecordResponseDto> createTimeRecord(
         @Valid @RequestBody CreateTimeRecordRequestDto request
     ) {
         return ResponseEntity
             .status(HttpStatus.CREATED)
-            .body(timeRecordService.createTimeRecord(request));
+            .body(taskTimeTrackingDtoMapper.toTimeRecordResponseDto(timeRecordService.createTimeRecord(request)));
     }
 
     @GetMapping("/employees/{employeeId}/time-records")
-    public List<TimeRecord> getEmployeeTimeRecords(
+    public List<TimeRecordResponseDto> getEmployeeTimeRecords(
         @PathVariable Long employeeId,
         @RequestParam("from")
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
@@ -71,7 +73,9 @@ public class TaskTimeTrackingController {
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
         LocalDateTime to
     ) {
-        return timeRecordService.getEmployeeTimeRecords(employeeId, from, to);
+        return taskTimeTrackingDtoMapper.toTimeRecordResponseDtoList(
+            timeRecordService.getEmployeeTimeRecords(employeeId, from, to)
+        );
     }
 }
 

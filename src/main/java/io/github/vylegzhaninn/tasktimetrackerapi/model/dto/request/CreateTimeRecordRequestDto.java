@@ -1,4 +1,4 @@
-package io.github.vylegzhaninn.tasktimetrackerapi.model.dto;
+package io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

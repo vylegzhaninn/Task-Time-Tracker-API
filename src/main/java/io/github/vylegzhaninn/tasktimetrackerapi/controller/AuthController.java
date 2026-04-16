@@ -1,8 +1,8 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.LoginRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.LoginRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.RegisterRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +27,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @ResponseStatus(HttpStatus.OK)
     public RegisterResponseDto login(@Valid @RequestBody LoginRequestDto request) {
         return authService.login(request);
     }

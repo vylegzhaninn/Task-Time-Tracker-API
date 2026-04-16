@@ -1,8 +1,9 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterResponseDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.LoginRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.AuthDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.RegisterRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.LoginRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.User;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.UserMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
@@ -18,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,6 +36,9 @@ class AuthServiceTest {
     @Mock
     private JwtProvider jwtProvider;
 
+    @Mock
+    private AuthDtoMapper authDtoMapper;
+
     @InjectMocks
     private AuthService authService;
 
@@ -44,6 +49,8 @@ class AuthServiceTest {
         when(userMapper.findByUsername("new_user")).thenReturn(null);
         when(passwordEncoder.encode("strongPassword123")).thenReturn("encoded-password");
         when(jwtProvider.generateToken("new_user")).thenReturn("jwt-token");
+        when(authDtoMapper.toRegisterResponseDto(any(User.class), eq("jwt-token")))
+            .thenReturn(new RegisterResponseDto(11L, "new_user", "jwt-token"));
         doAnswer(invocation -> {
             User user = invocation.getArgument(0);
             user.setId(11L);
@@ -84,6 +91,8 @@ class AuthServiceTest {
         when(userMapper.findByUsername("existing")).thenReturn(existingUser);
         when(passwordEncoder.matches("strongPassword123", "encoded-password")).thenReturn(true);
         when(jwtProvider.generateToken("existing")).thenReturn("new-jwt-token");
+        when(authDtoMapper.toRegisterResponseDto(existingUser, "new-jwt-token"))
+            .thenReturn(new RegisterResponseDto(1L, "existing", "new-jwt-token"));
 
         RegisterResponseDto response = authService.login(request);
 

@@ -1,6 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTaskRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TaskMapper;
@@ -25,12 +26,22 @@ class TaskServiceTest {
     @Mock
     private TaskMapper taskMapper;
 
+    @Mock
+    private TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
+
     @InjectMocks
     private TaskService taskService;
 
     @Test
     void shouldCreateTaskAndSetGeneratedId() {
         CreateTaskRequestDto request = new CreateTaskRequestDto("New API", "Implement endpoint", TaskState.NEW);
+        Task mappedTask = Task.builder()
+            .title("New API")
+            .description("Implement endpoint")
+            .state(TaskState.NEW)
+            .build();
+
+        when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
 
         doAnswer(invocation -> {
             Task arg = invocation.getArgument(0);
@@ -50,6 +61,13 @@ class TaskServiceTest {
     @Test
     void shouldUseNewStateWhenRequestStateIsNull() {
         CreateTaskRequestDto request = new CreateTaskRequestDto("Task", "desc", null);
+        Task mappedTask = Task.builder()
+            .title("Task")
+            .description("desc")
+            .state(TaskState.NEW)
+            .build();
+
+        when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
 
         Task created = taskService.createTask(request);
 

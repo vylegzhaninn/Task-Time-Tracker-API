@@ -1,4 +1,4 @@
-package io.github.vylegzhaninn.tasktimetrackerapi.model.dto;
+package io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response;
 
 public record RegisterResponseDto(
     Long id,

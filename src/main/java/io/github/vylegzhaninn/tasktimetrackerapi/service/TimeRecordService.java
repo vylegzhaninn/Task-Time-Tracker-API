@@ -1,8 +1,10 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTimeRecordRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTimeRecordRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TimeRecordMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -11,22 +13,14 @@ import java.util.List;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@RequiredArgsConstructor
 public class TimeRecordService {
 
     private final TimeRecordMapper timeRecordMapper;
-
-    public TimeRecordService(TimeRecordMapper timeRecordMapper) {
-        this.timeRecordMapper = timeRecordMapper;
-    }
+    private final TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
 
     public TimeRecord createTimeRecord(CreateTimeRecordRequestDto timeRecord) {
-        TimeRecord createdTimeRecord = TimeRecord.builder()
-            .employeeId(timeRecord.employeeId())
-            .taskId(timeRecord.taskId())
-            .startTime(timeRecord.startTime())
-            .endTime(timeRecord.endTime())
-            .workDescription(timeRecord.workDescription())
-            .build();
+        TimeRecord createdTimeRecord = taskTimeTrackingDtoMapper.toTimeRecord(timeRecord);
 
         timeRecordMapper.insert(createdTimeRecord);
         return createdTimeRecord;

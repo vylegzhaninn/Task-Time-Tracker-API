@@ -1,6 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.CreateTimeRecordRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTimeRecordRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TimeRecordMapper;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,9 @@ class TimeRecordServiceTest {
     @Mock
     private TimeRecordMapper timeRecordMapper;
 
+    @Mock
+    private TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
+
     @InjectMocks
     private TimeRecordService timeRecordService;
 
@@ -39,6 +43,14 @@ class TimeRecordServiceTest {
             LocalDateTime.parse("2026-04-15T12:00:00"),
             "Bugfix"
         );
+        TimeRecord mapped = TimeRecord.builder()
+            .employeeId(7L)
+            .taskId(3L)
+            .startTime(LocalDateTime.parse("2026-04-15T10:00:00"))
+            .endTime(LocalDateTime.parse("2026-04-15T12:00:00"))
+            .workDescription("Bugfix")
+            .build();
+        when(taskTimeTrackingDtoMapper.toTimeRecord(request)).thenReturn(mapped);
 
         TimeRecord created = timeRecordService.createTimeRecord(request);
 

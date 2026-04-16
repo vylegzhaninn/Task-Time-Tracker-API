@@ -1,6 +1,6 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtAuthenticationFilter;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.SecurityConfig;

@@ -1,6 +1,8 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TaskResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TimeRecordResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskState;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
@@ -24,7 +26,6 @@ import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtAuthenticationFilte
 import io.github.vylegzhaninn.tasktimetrackerapi.security.SecurityConfig;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -42,14 +43,14 @@ class TaskTimeTrackingControllerWebMvcTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @MockitoBean
     private TaskService taskService;
 
     @MockitoBean
     private TimeRecordService timeRecordService;
+
+    @MockitoBean
+    private TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
 
     @MockitoBean
     private JwtProvider jwtProvider;
@@ -127,6 +128,8 @@ class TaskTimeTrackingControllerWebMvcTest {
             .build();
 
         when(taskService.createTask(any())).thenReturn(createdTask);
+        when(taskTimeTrackingDtoMapper.toTaskResponseDto(createdTask))
+            .thenReturn(new TaskResponseDto(10L, "Task", "desc", TaskState.NEW));
 
         mockMvc.perform(post("/api/tasks")
                         .header("Authorization", "Bearer test-token")
@@ -165,6 +168,15 @@ class TaskTimeTrackingControllerWebMvcTest {
                 .build();
 
         when(timeRecordService.createTimeRecord(any())).thenReturn(resp);
+        when(taskTimeTrackingDtoMapper.toTimeRecordResponseDto(resp))
+            .thenReturn(new TimeRecordResponseDto(
+                10L,
+                1L,
+                1L,
+                LocalDateTime.parse("2026-04-10T10:00:00"),
+                LocalDateTime.parse("2026-04-10T12:00:00"),
+                "Bugfix"
+            ));
 
         mockMvc.perform(post("/api/time-records")
                         .header("Authorization", "Bearer test-token")
@@ -184,6 +196,8 @@ class TaskTimeTrackingControllerWebMvcTest {
                 .build();
 
         when(taskService.getTaskById(1L)).thenReturn(resp);
+        when(taskTimeTrackingDtoMapper.toTaskResponseDto(resp))
+            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskState.NEW));
 
         mockMvc.perform(get("/api/tasks/1")
                         .header("Authorization", "Bearer test-token"))
@@ -201,6 +215,8 @@ class TaskTimeTrackingControllerWebMvcTest {
                 .build();
 
         when(taskService.updateTaskState(anyLong(), any())).thenReturn(resp);
+        when(taskTimeTrackingDtoMapper.toTaskResponseDto(resp))
+            .thenReturn(new TaskResponseDto(1L, "Task", "desc", TaskState.DONE));
 
         mockMvc.perform(patch("/api/tasks/1/status")
                         .header("Authorization", "Bearer test-token")
@@ -223,6 +239,15 @@ class TaskTimeTrackingControllerWebMvcTest {
 
         when(timeRecordService.getEmployeeTimeRecords(eq(1L), any(), any()))
                 .thenReturn(List.of(resp));
+        when(taskTimeTrackingDtoMapper.toTimeRecordResponseDtoList(List.of(resp)))
+            .thenReturn(List.of(new TimeRecordResponseDto(
+                10L,
+                1L,
+                1L,
+                LocalDateTime.parse("2026-04-10T10:00:00"),
+                LocalDateTime.parse("2026-04-10T12:00:00"),
+                "Bugfix"
+            )));
 
         mockMvc.perform(get("/api/employees/1/time-records")
                         .header("Authorization", "Bearer test-token")

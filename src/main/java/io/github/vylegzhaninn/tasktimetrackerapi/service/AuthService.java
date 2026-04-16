@@ -1,8 +1,9 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.LoginRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.mapper.AuthDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.LoginRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.RegisterRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.User;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.UserMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
@@ -19,6 +20,7 @@ public class AuthService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
+    private final AuthDtoMapper authDtoMapper;
 
     public RegisterResponseDto register(RegisterRequestDto request) {
         User existingUser = userMapper.findByUsername(request.username());
@@ -34,7 +36,7 @@ public class AuthService {
         userMapper.insert(user);
 
         String token = jwtProvider.generateToken(user.getUsername());
-        return new RegisterResponseDto(user.getId(), user.getUsername(), token);
+        return authDtoMapper.toRegisterResponseDto(user, token);
     }
 
     public RegisterResponseDto login(LoginRequestDto request) {
@@ -44,7 +46,7 @@ public class AuthService {
         }
 
         String token = jwtProvider.generateToken(user.getUsername());
-        return new RegisterResponseDto(user.getId(), user.getUsername(), token);
+        return authDtoMapper.toRegisterResponseDto(user, token);
     }
 }
 
