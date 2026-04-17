@@ -1,7 +1,5 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.TaskMapper;
@@ -26,22 +24,16 @@ class TaskServiceTest {
     @Mock
     private TaskMapper taskMapper;
 
-    @Mock
-    private TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
-
     @InjectMocks
     private TaskService taskService;
 
     @Test
     void shouldCreateTaskAndSetGeneratedId() {
-        CreateTaskRequestDto request = new CreateTaskRequestDto("New API", "Implement endpoint", TaskStatus.NEW);
-        Task mappedTask = Task.builder()
+        Task task = Task.builder()
             .title("New API")
             .description("Implement endpoint")
             .status(TaskStatus.NEW)
             .build();
-
-        when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
 
         doAnswer(invocation -> {
             Task arg = invocation.getArgument(0);
@@ -49,7 +41,7 @@ class TaskServiceTest {
             return 1;
         }).when(taskMapper).insert(any(Task.class));
 
-        Task created = taskService.createTask(request);
+        Task created = taskService.createTask(task);
 
         assertThat(created.getId()).isEqualTo(42L);
         assertThat(created.getTitle()).isEqualTo("New API");
@@ -59,19 +51,16 @@ class TaskServiceTest {
     }
 
     @Test
-    void shouldUseNewStatusWhenRequestStatusIsNull() {
-        CreateTaskRequestDto request = new CreateTaskRequestDto("Task", "desc", null);
-        Task mappedTask = Task.builder()
+    void shouldCreateTaskWithNullStatusWhenEntityContainsNullStatus() {
+        Task task = Task.builder()
             .title("Task")
             .description("desc")
-            .status(TaskStatus.NEW)
+            .status(null)
             .build();
 
-        when(taskTimeTrackingDtoMapper.toTask(request)).thenReturn(mappedTask);
+        Task created = taskService.createTask(task);
 
-        Task created = taskService.createTask(request);
-
-        assertThat(created.getStatus()).isEqualTo(TaskStatus.NEW);
+        assertThat(created.getStatus()).isNull();
         verify(taskMapper).insert(any(Task.class));
     }
 

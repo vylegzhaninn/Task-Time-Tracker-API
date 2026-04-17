@@ -1,7 +1,5 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TaskStatus;
 import lombok.RequiredArgsConstructor;
@@ -15,12 +13,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class TaskService {
 
     private final TaskMapper taskMapper;
-    private final TaskTimeTrackingDtoMapper taskTimeTrackingDtoMapper;
 
-    public Task createTask(CreateTaskRequestDto request) {
-        Task createdTask = taskTimeTrackingDtoMapper.toTask(request);
-        taskMapper.insert(createdTask);
-        return createdTask;
+    public Task createTask(Task task) {
+        taskMapper.insert(task);
+        return task;
     }
 
     public Task getTaskById(Long taskId) {

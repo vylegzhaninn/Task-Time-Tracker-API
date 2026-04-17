@@ -6,6 +6,8 @@ import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTimeRec
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TaskResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TimeRecordResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.UpdateTaskStatusRequestDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TimeRecordService;
 import jakarta.validation.Valid;
@@ -40,8 +42,9 @@ public class TaskTimeTrackingController {
     public TaskResponseDto createTask(
         @Valid @RequestBody CreateTaskRequestDto request
     ) {
+        Task task = taskTimeTrackingDtoMapper.toTask(request);
         return taskTimeTrackingDtoMapper.toTaskResponseDto(
-            taskService.createTask(request)
+            taskService.createTask(task)
         );
     }
 
@@ -71,8 +74,9 @@ public class TaskTimeTrackingController {
     public TimeRecordResponseDto createTimeRecord(
         @Valid @RequestBody CreateTimeRecordRequestDto request
     ) {
+        TimeRecord timeRecord = taskTimeTrackingDtoMapper.toTimeRecord(request);
         return taskTimeTrackingDtoMapper.toTimeRecordResponseDto(
-            timeRecordService.createTimeRecord(request)
+            timeRecordService.createTimeRecord(timeRecord)
         );
     }
 

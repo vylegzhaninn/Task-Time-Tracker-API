@@ -1,6 +1,6 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.AuthResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtAuthenticationFilter;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.SecurityConfig;
@@ -34,7 +34,7 @@ class AuthControllerWebMvcTest {
 
     @Test
     void shouldRegisterUserAndReturnCreated() throws Exception {
-        when(authService.register(any())).thenReturn(new RegisterResponseDto(7L, "new_user", "jwt-token"));
+        when(authService.register(any())).thenReturn(new AuthResponseDto(7L, "new_user", "jwt-token"));
 
         mockMvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -67,7 +67,7 @@ class AuthControllerWebMvcTest {
 
     @Test
     void shouldLoginAndReturnToken() throws Exception {
-        when(authService.login(any())).thenReturn(new RegisterResponseDto(7L, "new_user", "jwt-token"));
+        when(authService.login(any())).thenReturn(new AuthResponseDto(7L, "new_user", "jwt-token"));
 
         mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)

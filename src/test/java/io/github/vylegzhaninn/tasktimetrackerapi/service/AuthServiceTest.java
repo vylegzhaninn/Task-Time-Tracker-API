@@ -2,7 +2,7 @@ package io.github.vylegzhaninn.tasktimetrackerapi.service;
 
 import io.github.vylegzhaninn.tasktimetrackerapi.mapper.AuthDtoMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.RegisterRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.AuthResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.LoginRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.User;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.UserMapper;
@@ -50,14 +50,14 @@ class AuthServiceTest {
         when(passwordEncoder.encode("strongPassword123")).thenReturn("encoded-password");
         when(jwtProvider.generateToken("new_user")).thenReturn("jwt-token");
         when(authDtoMapper.toRegisterResponseDto(any(User.class), eq("jwt-token")))
-            .thenReturn(new RegisterResponseDto(11L, "new_user", "jwt-token"));
+            .thenReturn(new AuthResponseDto(11L, "new_user", "jwt-token"));
         doAnswer(invocation -> {
             User user = invocation.getArgument(0);
             user.setId(11L);
             return 1;
         }).when(userMapper).insert(any(User.class));
 
-        RegisterResponseDto response = authService.register(request);
+        AuthResponseDto response = authService.register(request);
 
         assertThat(response.id()).isEqualTo(11L);
         assertThat(response.username()).isEqualTo("new_user");
@@ -92,9 +92,9 @@ class AuthServiceTest {
         when(passwordEncoder.matches("strongPassword123", "encoded-password")).thenReturn(true);
         when(jwtProvider.generateToken("existing")).thenReturn("new-jwt-token");
         when(authDtoMapper.toRegisterResponseDto(existingUser, "new-jwt-token"))
-            .thenReturn(new RegisterResponseDto(1L, "existing", "new-jwt-token"));
+            .thenReturn(new AuthResponseDto(1L, "existing", "new-jwt-token"));
 
-        RegisterResponseDto response = authService.login(request);
+        AuthResponseDto response = authService.login(request);
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.username()).isEqualTo("existing");

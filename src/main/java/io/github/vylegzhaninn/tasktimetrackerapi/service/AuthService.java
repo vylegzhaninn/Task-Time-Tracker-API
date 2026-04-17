@@ -3,7 +3,7 @@ package io.github.vylegzhaninn.tasktimetrackerapi.service;
 import io.github.vylegzhaninn.tasktimetrackerapi.mapper.AuthDtoMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.LoginRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.RegisterRequestDto;
-import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.RegisterResponseDto;
+import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.AuthResponseDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.User;
 import io.github.vylegzhaninn.tasktimetrackerapi.repository.UserMapper;
 import io.github.vylegzhaninn.tasktimetrackerapi.security.JwtProvider;
@@ -22,7 +22,7 @@ public class AuthService {
     private final JwtProvider jwtProvider;
     private final AuthDtoMapper authDtoMapper;
 
-    public RegisterResponseDto register(RegisterRequestDto request) {
+    public AuthResponseDto register(RegisterRequestDto request) {
         User existingUser = userMapper.findByUsername(request.username());
         if (existingUser != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Пользователь с таким именем уже существует");
@@ -39,7 +39,7 @@ public class AuthService {
         return authDtoMapper.toRegisterResponseDto(user, token);
     }
 
-    public RegisterResponseDto login(LoginRequestDto request) {
+    public AuthResponseDto login(LoginRequestDto request) {
         User user = userMapper.findByUsername(request.username());
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Неверное имя пользователя или пароль");
