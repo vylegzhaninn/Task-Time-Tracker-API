@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -38,6 +39,7 @@ import java.util.List;
 @Validated
 @RestController
 @RequestMapping("/api")
+@Slf4j
 @RequiredArgsConstructor
 @Tag(name = "Task Time Tracking", description = "Операции с задачами и учетом рабочего времени")
 public class TaskTimeTrackingController {
@@ -56,6 +58,7 @@ public class TaskTimeTrackingController {
     public TaskResponseDto createTask(
         @Valid @RequestBody CreateTaskRequestDto request
     ) {
+        log.info("HTTP POST /api/tasks title={} status={}", request.title(), request.status());
         Task task = taskTimeTrackingDtoMapper.toTask(request);
         return taskTimeTrackingDtoMapper.toTaskResponseDto(
             taskService.createTask(task)
@@ -73,6 +76,7 @@ public class TaskTimeTrackingController {
     public TaskResponseDto getTaskById(
         @PathVariable("id") Long taskId
     ) {
+        log.debug("HTTP GET /api/tasks/{}", taskId);
         return taskTimeTrackingDtoMapper.toTaskResponseDto(
             taskService.getTaskById(taskId)
         );
@@ -92,6 +96,7 @@ public class TaskTimeTrackingController {
         @PathVariable("id") Long taskId,
         @Valid @RequestBody UpdateTaskStatusRequestDto request
     ) {
+        log.info("HTTP PATCH /api/tasks/{}/status newStatus={}", taskId, request.status());
         return taskTimeTrackingDtoMapper.toTaskResponseDto(
             taskService.updateTaskStatus(taskId, request.status())
         );
@@ -110,6 +115,13 @@ public class TaskTimeTrackingController {
     public TimeRecordResponseDto createTimeRecord(
         @Valid @RequestBody CreateTimeRecordRequestDto request
     ) {
+        log.info(
+            "HTTP POST /api/time-records employeeId={} taskId={} start={} end={}",
+            request.employeeId(),
+            request.taskId(),
+            request.startTime(),
+            request.endTime()
+        );
         TimeRecord timeRecord = taskTimeTrackingDtoMapper.toTimeRecord(request);
         return taskTimeTrackingDtoMapper.toTimeRecordResponseDto(
             timeRecordService.createTimeRecord(timeRecord)
@@ -133,6 +145,7 @@ public class TaskTimeTrackingController {
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
         LocalDateTime to
     ) {
+        log.debug("HTTP GET /api/employees/{}/time-records from={} to={}", employeeId, from, to);
         return taskTimeTrackingDtoMapper.toTimeRecordResponseDtoList(
             timeRecordService.getEmployeeTimeRecords(employeeId, from, to)
         );

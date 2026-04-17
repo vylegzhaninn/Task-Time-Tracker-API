@@ -2,6 +2,7 @@ package io.github.vylegzhaninn.tasktimetrackerapi.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.util.List;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -24,6 +26,7 @@ public class GlobalExceptionHandler {
         MethodArgumentNotValidException ex,
         HttpServletRequest request
     ) {
+        log.warn("Validation error on path={}: {}", request.getRequestURI(), ex.getMessage());
         List<String> details = ex.getBindingResult()
             .getFieldErrors()
             .stream()
@@ -43,6 +46,7 @@ public class GlobalExceptionHandler {
         ConstraintViolationException ex,
         HttpServletRequest request
     ) {
+        log.warn("Constraint violation on path={}: {}", request.getRequestURI(), ex.getMessage());
         List<String> details = ex.getConstraintViolations()
             .stream()
             .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
@@ -61,6 +65,7 @@ public class GlobalExceptionHandler {
         HttpMessageNotReadableException ex,
         HttpServletRequest request
     ) {
+        log.warn("Malformed request body on path={}: {}", request.getRequestURI(), ex.getMessage());
         return buildError(
             HttpStatus.BAD_REQUEST,
             "Malformed request body",
@@ -74,6 +79,7 @@ public class GlobalExceptionHandler {
         DataIntegrityViolationException ex,
         HttpServletRequest request
     ) {
+        log.warn("Data integrity violation on path={}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
         return buildError(
             HttpStatus.CONFLICT,
             "Database constraint violated",
@@ -87,6 +93,7 @@ public class GlobalExceptionHandler {
         ResponseStatusException ex,
         HttpServletRequest request
     ) {
+        log.warn("ResponseStatusException on path={} status={} reason={}", request.getRequestURI(), ex.getStatusCode(), ex.getReason());
         HttpStatusCode statusCode = ex.getStatusCode();
         HttpStatus status = HttpStatus.valueOf(statusCode.value());
         String message = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
@@ -99,6 +106,7 @@ public class GlobalExceptionHandler {
         Exception ex,
         HttpServletRequest request
     ) {
+        log.error("Unexpected exception on path={}", request.getRequestURI(), ex);
         return buildError(
             HttpStatus.INTERNAL_SERVER_ERROR,
             "Unexpected server error",
