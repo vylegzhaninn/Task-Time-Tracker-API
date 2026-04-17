@@ -1,6 +1,7 @@
 package io.github.vylegzhaninn.tasktimetrackerapi.controller;
 
 import io.github.vylegzhaninn.tasktimetrackerapi.mapper.TaskTimeTrackingDtoMapper;
+import io.github.vylegzhaninn.tasktimetrackerapi.exception.ApiErrorResponse;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTaskRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.request.CreateTimeRecordRequestDto;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.dto.response.TaskResponseDto;
@@ -10,6 +11,12 @@ import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.Task;
 import io.github.vylegzhaninn.tasktimetrackerapi.model.entity.TimeRecord;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TaskService;
 import io.github.vylegzhaninn.tasktimetrackerapi.service.TimeRecordService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,6 +39,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
+@Tag(name = "Task Time Tracking", description = "Операции с задачами и учетом рабочего времени")
 public class TaskTimeTrackingController {
     private final TaskService taskService;
     private final TimeRecordService timeRecordService;
@@ -39,6 +47,12 @@ public class TaskTimeTrackingController {
 
     @PostMapping("/tasks")
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Создать задачу", description = "Создает новую задачу и возвращает созданную сущность")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Задача создана"),
+        @ApiResponse(responseCode = "400", description = "Ошибка валидации или некорректное тело запроса",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public TaskResponseDto createTask(
         @Valid @RequestBody CreateTaskRequestDto request
     ) {
@@ -50,6 +64,12 @@ public class TaskTimeTrackingController {
 
     @GetMapping("/tasks/{id}")
     @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Получить задачу по ID", description = "Возвращает задачу по идентификатору")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Задача найдена"),
+        @ApiResponse(responseCode = "404", description = "Задача не найдена",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public TaskResponseDto getTaskById(
         @PathVariable("id") Long taskId
     ) {
@@ -60,6 +80,14 @@ public class TaskTimeTrackingController {
 
     @PatchMapping("/tasks/{id}/status")
     @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Обновить статус задачи", description = "Изменяет статус существующей задачи")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Статус обновлен"),
+        @ApiResponse(responseCode = "400", description = "Ошибка валидации или некорректное тело запроса",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+        @ApiResponse(responseCode = "404", description = "Задача не найдена",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public TaskResponseDto updateTaskStatus(
         @PathVariable("id") Long taskId,
         @Valid @RequestBody UpdateTaskStatusRequestDto request
@@ -71,6 +99,14 @@ public class TaskTimeTrackingController {
 
     @PostMapping("/time-records")
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Создать запись времени", description = "Создает запись учета времени по задаче")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Запись времени создана"),
+        @ApiResponse(responseCode = "400", description = "Ошибка валидации, некорректное тело или диапазон времени",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+        @ApiResponse(responseCode = "409", description = "Нарушение ограничений базы данных",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public TimeRecordResponseDto createTimeRecord(
         @Valid @RequestBody CreateTimeRecordRequestDto request
     ) {
@@ -82,6 +118,12 @@ public class TaskTimeTrackingController {
 
     @GetMapping("/employees/{employeeId}/time-records")
     @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Получить записи времени сотрудника", description = "Возвращает список записей сотрудника за период")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Список записей получен"),
+        @ApiResponse(responseCode = "400", description = "Некорректный диапазон дат",
+            content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public List<TimeRecordResponseDto> getEmployeeTimeRecords(
         @PathVariable Long employeeId,
         @RequestParam("from")
