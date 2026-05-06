@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Alias("timeRecord")
 public class TimeRecord {
     private Long id;
     private Long employeeId;

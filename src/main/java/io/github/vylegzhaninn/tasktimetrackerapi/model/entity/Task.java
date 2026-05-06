@@ -10,7 +10,6 @@ import org.apache.ibatis.type.Alias;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Alias("task")
 public class Task {
     private Long id;
     private String title;
